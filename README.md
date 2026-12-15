@@ -1,4 +1,25 @@
 # libgeneral
+
+general stuff for projects
+
+## Table of contents
+
+- [Coding Style / Functions](#coding-style--functions)
+- [Good and Bad C++ features](#good-and-bad-c-features)
+- [C++ discouraged features](#c-discouraged-features)
+- [C++ encouraged features](#c-encouraged-features)
+- [Variable declaration & initialization](#variable-declaration--initialization)
+- [Error checking](#error-checking)
+- [C-style error checking](#c-style-error-checking)
+- [Raw memory (pointers) lifetime](#raw-memory-pointers-lifetime)
+- [Scopes](#scopes)
+- [Emtpy scopes](#emtpy-scopes)
+- [Classes](#classes)
+- [Debugging](#debugging)
+- [Logging](#logging)
+
+---
+
 libgeneral is (in its core) a collection of macros, which aid in employing a
 certain coding style used throughout my projects.
 This developed over several years and aims to:
@@ -38,7 +59,7 @@ If a function guarantees not to throw, this should be explicitly marked as `noex
 
 Using of `const` keyword is encouraged where possible. For example if a function passes a string, which it reads, but never modifies consider declaring the argument as `const char *`.
 
-If a class member function does not modify the class state in any ways the keyword `const` can be added to allow calling the function on a const object.   
+If a class member function does not modify the class state in any ways the keyword `const` can be added to allow calling the function on a const object.
 Example:
 ```C++
 class testclass{
@@ -49,21 +70,20 @@ public:
 };
 ```
 
-
 ## Good and Bad C++ features
 C++ offers a variety of features. If you try to use every single of them in all of your projects,
 chances are that people will build up a deep hatred and aggression towards you (at least so i was told).
 Here is a list of do's and dont's:
 
 ### C++ discouraged features
-#### Streams (eg. `std::cout << "start" << std::endl;`) -> **Use `printf` instead!**  
+#### Streams (eg. `std::cout << "start" << std::endl;`) -> **Use `printf` instead!**
 While this is probably one of the first and biggest things to C++ to learn for people coming from C,
 i personally don't really like streams.
 The idea is of putting data in and out a stream might be a fun gimmick on a abstraction level,
 but i feel like it is often not really practical.
 
-These things tend to be confusing really quickly:  
-eg. How do i read from `b` to `a`? Is it `a << b;` or `a >> b;`?    
+These things tend to be confusing really quickly:
+eg. How do i read from `b` to `a`? Is it `a << b;` or `a >> b;`?
 Furthermore `a << b;` is usually not the same as `b >> a;`.
 
 Also formatting is usually a pita, here `printf("0x%016llx %zu %lld %d\n\n%s\n",...)` is just easier.
@@ -72,7 +92,7 @@ Also formatting is usually a pita, here `printf("0x%016llx %zu %lld %d\n\n%s\n",
 
 ### C++ encouraged features
 #### Exceptions
-While there are a lot of split opinions about exceptions, i think that if used properly they are a great tool. That being said, in **libgeneral** wrappers are used, so that the programmer doesn't need to do raw constructing/throwing of exception.   
+While there are a lot of split opinions about exceptions, i think that if used properly they are a great tool. That being said, in **libgeneral** wrappers are used, so that the programmer doesn't need to do raw constructing/throwing of exception.
 However the programmer needs to be aware of the fact that an exception can be thrown at any point in time, which could be at any function invocation.
 I view this as an advantage, since it allows to do implicit error handling.
 Generally speaking a programmer should error-check every function that is called and handle possible failures accordingly (not every function error is fatal). When a programmer expects that a function
@@ -82,9 +102,9 @@ However sometimes a programmer might forget to check whether a function invocati
 #### Traditional C error checking
 In **C** a function which can fail should always return an integer to indicate success return value of `0` or an error code which is any value other than zero (usually negative values).
 Functions which usually return values other than `0` (or `NULL`) should use this to indicate and error
-(for example like `malloc()`).   
+(for example like `malloc()`).
 When no special values can be reserved for error checking because all return values might be valid,
-a function shall fall back to indicate success(or failure) by returning and `int` and return the actual value by a pointer reference instead.   
+a function shall fall back to indicate success(or failure) by returning and `int` and return the actual value by a pointer reference instead.
 
 Example:
 ```C
@@ -125,10 +145,9 @@ ssize_t somefunction(int arg1, char* args){
 }
 ```
 
-
 ## Variable declaration & initialization
 Variables should always be declared at the beginning of a function / scope and immediately
-initialized to sane values.  
+initialized to sane values.
 Most of the time a sane value is:
 - `0` for integers
 - `NULL` for raw C-style pointers
@@ -154,7 +173,7 @@ ASN1DERElement ASN1DERElement::makeASN1Integer(uint64_t num){
 
 ## Error checking
 Programs should be written in a way that every line in every function is guaranteed to succeed before the next line executes. For example we need to guarantee that a buffer allocation succeeded, before we use the buffer for reading/writing. It should be assumed that every function can fail and throw, unless `noexcept` is specified, in which case we can safely expect a function not to throw.
-When `noexcept` is used, a function may still fail and indicate failure through other means (eg. C-style error return codes). Although it is discouraged to fallback to such error checking mechanism, unless there is a very good reason to do so (eg in C-style callbacks which don't except a function to throw).   
+When `noexcept` is used, a function may still fail and indicate failure through other means (eg. C-style error return codes). Although it is discouraged to fallback to such error checking mechanism, unless there is a very good reason to do so (eg in C-style callbacks which don't except a function to throw).
 For a clean and readable error checking the macro `assure` and its variants should be used.
 The macro `assure` takes a condition and throws an error, when the condition is false.
 
@@ -195,7 +214,7 @@ Since we can't use exceptions in C, the following construct should be used.
 At first initialize a reserved variable `int err = 0;`, which will be used for error handling by the macros. At the bottom of the function declare a label `error:` which will be jumped to in case of failure, or reached on function end. Here all cleanup should be performed.
 You should **not** return in the middle of the function since then resources might not get cleaned up properly, thus **always** return **only** by reaching the end of the function.
 If you need to skip some part of the function, use a `goto error;` instead.
-Optionally you can check `err` for a value other than `0` and perform custom error logging and do additional error case handling.   
+Optionally you can check `err` for a value other than `0` and perform custom error logging and do additional error case handling.
 Finally return `err` if the return value is used solely for error checking.
 If the function returns a pointer on success and `err` is != `0` you shall
 perform proper error cleanup and return `NULL` instead.
@@ -221,7 +240,6 @@ Example:
     return err; //return error code in any case
   }
 ```
-
 
 ## Raw memory (pointers) lifetime
 Similar to regular variables, pointers should be initialized with `NULL` at the beginning of a function/scope.
@@ -271,7 +289,7 @@ char *somefunction(int arg1){
 
 ## Scopes
 Variables which are used throughout the whole function/scope, should be declared at the top of the function/scope conforming to what was described in _Raw memory (pointers) lifetime_.
-If a variable is only relevant for a few lines of code within a function, consider encapsulating it into a dedicated scope in order to not pollute the functions namespace.   
+If a variable is only relevant for a few lines of code within a function, consider encapsulating it into a dedicated scope in order to not pollute the functions namespace.
 This lowers the risk for certain types of bugs (eg. where the wrong variable was assigned/used), improves readability (as it is easier to find variable declarations for relevant code)
 and also helps debugging as variables which are out of scope, are not shown in the debugger and thus fewer variables need to be worried about.
 
@@ -323,12 +341,11 @@ try{
 */
 ```
 
-
 ## Classes
 When creating classes, the access should be generally defined in the following order:
 - private
 - protected
-- public  
+- public
 If the class defines types such as `enum` or `struct`, those should be defined as `public` (or with the appropriate access) even before that.
 
 Instance variables should be prefixed with "\_" to indicate it is a class instance variable.
@@ -411,7 +428,6 @@ Device::Device(Muxer *mux, mux_conn_type conntype)
 }
 ```
 
-
 ## Debugging
 The assure macro is defined as following:
 ```C++
@@ -440,11 +456,11 @@ namespace tihmstar {
          -first lowest two bytes of code is sourcecode line
          -next two bytes is strlen of filename in which error happened
          */
-        int code() const;        
-        virtual void dump() const;        
+        int code() const;
+        virtual void dump() const;
         //Information about build
         virtual std::string build_commit_count() const;
-        virtual std::string build_commit_sha() const;        
+        virtual std::string build_commit_sha() const;
         ~exception();
     };
 };
@@ -513,7 +529,6 @@ int main(int argc, const char * argv[]) {
 This construct aids debugging when in DEBUG builds and prints a meaningful error in RELEASE builds.
 Optionally debug information can be stripped in RELEASE builds altogether, a unified concept for that might be provided in a future revision of **libgeneral**.
 
-
 ## Logging
 
 The following macros are provided by **libgeneral** in the default configuration:
@@ -533,12 +548,20 @@ The following macros are provided by **libgeneral** in the default configuration
 #endif
 ```
 
-`info` shall be used as a general replacement for `printf` whenever *permanent* logging occurs.   
-`warning` shall be used whenever a non-critical issue occured.   
+`info` shall be used as a general replacement for `printf` whenever *permanent* logging occurs.
+`warning` shall be used whenever a non-critical issue occured.
 `error` shall be used whenever a semi-critical or critical issue occurs.
-If you want to print a critical failure message before terminating a program, this macro should be used.   
+If you want to print a critical failure message before terminating a program, this macro should be used.
 `debug` shall be used for debugging purposes only. These are disabled on RELEASE builds.
 
 It is possible to overwrite these macros by specifying `CUSTOM_LOGGING` compiler macro,
 which will be included as a file.
 Thus `CUSTOM_LOGGING` should point to a header file implementing these macros.
+
+## Contributing
+
+Open an issue before a large change.
+
+## License
+
+`LGPL-2.1` — see [LICENSE](LICENSE), which is the original licence and has not been modified.
